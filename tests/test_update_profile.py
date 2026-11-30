@@ -270,5 +270,57 @@ class TestMarkersAndFormatting(unittest.TestCase):
             self.assertEqual(leftovers, [])
 
 
+class TestCheckedInAssets(unittest.TestCase):
+    """Regression tests that validate the checked-in repository assets.
+
+    These tests ensure that CI catches a malformed SVG in assets/ before
+    it reaches the main branch—regardless of whether the unit-level
+    build_svg() test passes on its own.
+    """
+
+    def test_checked_in_svg_is_valid_xml(self) -> None:
+        """The committed assets/profile-metrics.svg must be well-formed XML."""
+        svg_path = up.SVG
+        self.assertTrue(svg_path.exists(), f"SVG asset not found: {svg_path}")
+        try:
+            tree = ET.parse(str(svg_path))
+        except ET.ParseError as exc:
+            self.fail(f"assets/profile-metrics.svg is not valid XML: {exc}")
+        root = tree.getroot()
+        self.assertTrue(
+            root.tag.endswith("svg"),
+            f"Root element is not <svg>: {root.tag}",
+        )
+
+    def test_checked_in_readme_has_required_markers(self) -> None:
+        """The committed README.md must contain exactly one pair of each marker."""
+        readme_path = up.README
+        self.assertTrue(readme_path.exists(), f"README not found: {readme_path}")
+        text = readme_path.read_text(encoding="utf-8")
+        for start, end in [
+            ("<!-- PROFILE:START -->", "<!-- PROFILE:END -->"),
+            ("<!-- ACTIVITY:START -->", "<!-- ACTIVITY:END -->"),
+        ]:
+            start_cnt = text.count(start)
+            end_cnt = text.count(end)
+            with self.subTest(marker=start):
+                self.assertEqual(start_cnt, 1, f"Expected 1 '{start}', found {start_cnt}")
+                self.assertEqual(end_cnt, 1, f"Expected 1 '{end}', found {end_cnt}")
+                # Verify correct ordering
+                self.assertLess(
+                    text.index(start),
+                    text.index(end),
+                    f"End marker '{end}' appears before start marker '{start}'",
+                )
+
+    def test_checked_in_svg_has_expected_structure(self) -> None:
+        """The committed SVG must contain the four telemetry metric labels."""
+        svg_path = up.SVG
+        content = svg_path.read_text(encoding="utf-8")
+        for label in ("PUBLIC REPOS", "OWNED STARS", "FOLLOWERS", "FOLLOWING"):
+            with self.subTest(label=label):
+                self.assertIn(label, content, f"Expected metric label '{label}' missing from SVG")
+
+
 if __name__ == "__main__":
     unittest.main()
