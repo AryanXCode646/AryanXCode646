@@ -1,6 +1,6 @@
 # Aryan Saxena
 
-**Computer Science Undergraduate · AI/ML & Research Engineering · Open-Source Contributor**
+**Computer Science Undergraduate (Expected 2027) · AI/ML & Research Engineering · Open-Source Contributor**
 
 I build and maintain software at the intersection of machine learning, autonomous systems,
 scientific computing, and reliable engineering. I care about more than working demos: I focus on

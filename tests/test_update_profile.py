@@ -99,6 +99,26 @@ class TestGitHubApi(unittest.TestCase):
         self.assertIn("network error", str(ctx.exception).lower())
 
     @patch("scripts.update_profile.urlopen")
+    def test_get_json_timeout_error(self, mock_urlopen: MagicMock) -> None:
+        mock_urlopen.side_effect = TimeoutError("socket timed out")
+        with self.assertRaises(RuntimeError) as ctx:
+            up.get_json("/users/AryanXCode646")
+        self.assertIn("network error", str(ctx.exception).lower())
+
+    @patch("scripts.update_profile.urlopen")
+    def test_get_json_invalid_json(self, mock_urlopen: MagicMock) -> None:
+        resp = MagicMock()
+        resp.read.return_value = b"{not-valid-json"
+        resp.headers = {}
+        ctx = MagicMock()
+        ctx.__enter__.return_value = resp
+        ctx.__exit__.return_value = False
+        mock_urlopen.return_value = ctx
+        with self.assertRaises(RuntimeError) as err_ctx:
+            up.get_json("/users/AryanXCode646")
+        self.assertIn("invalid json", str(err_ctx.exception).lower())
+
+    @patch("scripts.update_profile.urlopen")
     def test_fetch_all_repos_pagination_over_100(self, mock_urlopen: MagicMock) -> None:
         page1 = [{"name": f"repo-{i}", "fork": False, "archived": False} for i in range(100)]
         page2 = [{"name": f"repo-{i}", "fork": False, "archived": False} for i in range(100, 125)]
@@ -136,6 +156,12 @@ class TestMarkersAndFormatting(unittest.TestCase):
         with self.assertRaises(RuntimeError) as ctx:
             up.update_marker(text, "<!-- START -->", "<!-- END -->", "new")
         self.assertIn("Duplicate", str(ctx.exception))
+
+    def test_update_marker_misordered(self) -> None:
+        text = "<!-- END -->\nold\n<!-- START -->"
+        with self.assertRaises(RuntimeError) as ctx:
+            up.update_marker(text, "<!-- START -->", "<!-- END -->", "new")
+        self.assertIn("Malformed marker order", str(ctx.exception))
 
     def test_build_profile_filters_forks_and_archived(self) -> None:
         profile = {"public_repos": 4, "followers": 10, "following": 5}
@@ -268,6 +294,43 @@ class TestMarkersAndFormatting(unittest.TestCase):
             # No leftover .tmp files
             leftovers = [p for p in target.parent.iterdir() if p.name != "out.txt"]
             self.assertEqual(leftovers, [])
+
+    def test_atomic_write_text_cleans_up_on_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "out.txt"
+            target.write_text("original\n", encoding="utf-8")
+            with patch("scripts.update_profile.os.replace", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    up.atomic_write_text(target, "new content\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), "original\n")
+            leftovers = [p for p in target.parent.iterdir() if p.name != "out.txt"]
+            self.assertEqual(leftovers, [])
+
+    def test_repeated_update_idempotency(self) -> None:
+        profile = {"public_repos": 5, "followers": 10, "following": 2}
+        repos = [
+            {
+                "name": "demo",
+                "fork": False,
+                "archived": False,
+                "description": "Demo repo",
+                "language": "Python",
+                "stargazers_count": 4,
+                "pushed_at": "2026-11-28T00:00:00Z",
+                "html_url": "https://github.com/AryanXCode646/demo",
+            }
+        ]
+        now = "2026-11-28 00:00 UTC"
+        initial = (
+            "# Header\n\n<!-- PROFILE:START -->\nold\n<!-- PROFILE:END -->\n\n"
+            "<!-- ACTIVITY:START -->\nold\n<!-- ACTIVITY:END -->\n"
+        )
+        run1 = up.update_marker(initial, "<!-- PROFILE:START -->", "<!-- PROFILE:END -->", up.build_profile(profile, repos, now))
+        run1 = up.update_marker(run1, "<!-- ACTIVITY:START -->", "<!-- ACTIVITY:END -->", up.build_activity(repos, now))
+        run2 = up.update_marker(run1, "<!-- PROFILE:START -->", "<!-- PROFILE:END -->", up.build_profile(profile, repos, now))
+        run2 = up.update_marker(run2, "<!-- ACTIVITY:START -->", "<!-- ACTIVITY:END -->", up.build_activity(repos, now))
+        self.assertEqual(run1, run2)
+        self.assertEqual(up.build_svg(profile, repos, now), up.build_svg(profile, repos, now))
 
 
 class TestCheckedInAssets(unittest.TestCase):

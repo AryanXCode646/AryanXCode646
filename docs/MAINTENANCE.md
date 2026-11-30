@@ -192,10 +192,9 @@ The three workflows pin actions to full 40-character commit SHAs:
 | `Platane/snk` | `d8f6715049803e982ee5ff501b6b9b7d5deeb09b` | v3 |
 | `crazy-max/ghaction-github-pages` | `c0d7ff0487ee0415efb7f32dab10ea880330b1dd` | v3.1.0 |
 
-> **Note:** SHA pins establish syntax validity, not provenance. These SHAs were not independently
-> verified against the upstream repositories in this environment (network-verified SHA checks were
-> not completed). Dependabot is configured to send weekly pull requests when new action versions
-> are released; review those PRs before merging.
+> **Note:** SHA pins establish syntax validity, and each pinned SHA above was verified to exist
+> in its declared upstream repository via the GitHub REST API. Dependabot is configured to send
+> weekly pull requests when new action versions are released; review those PRs before merging.
 
 ---
 
@@ -206,5 +205,3 @@ The three workflows pin actions to full 40-character commit SHAs:
 - Language statistics count repositories, not lines of code. The numbers reflect repository
   counts, not actual code volume.
 - The profile does not reflect private repository activity.
-- The `output` branch hosting the snake SVGs cannot be verified from this environment without
-  network access to the raw GitHub CDN.
