@@ -36,9 +36,30 @@ jobs:
       - name: Bytecode compile check
         run: python3 -m compileall -q scripts tests
 
-      - name: Run unit tests
+      - name: Run unit tests (includes checked-in asset regression tests)
         run: python3 -m unittest discover -s tests -v
 
-      - name: Validate SVG XML
+      - name: Validate checked-in SVG XML
         run: |
-          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/profile-metrics.svg')"
+          python3 -c "
+          import xml.etree.ElementTree as ET
+          tree = ET.parse('assets/profile-metrics.svg')
+          root = tree.getroot()
+          assert root.tag.endswith('svg'), f'Root is not svg: {root.tag}'
+          print('SVG XML valid, root tag:', root.tag)
+          "
+
+      - name: Validate README marker integrity
+        run: |
+          python3 -c "
+          text = open('README.md', encoding='utf-8').read()
+          pairs = [
+              ('<!-- PROFILE:START -->', '<!-- PROFILE:END -->'),
+              ('<!-- ACTIVITY:START -->', '<!-- ACTIVITY:END -->'),
+          ]
+          for start, end in pairs:
+              assert text.count(start) == 1, f'Expected 1 of {start!r}, found {text.count(start)}'
+              assert text.count(end) == 1, f'Expected 1 of {end!r}, found {text.count(end)}'
+              assert text.index(start) < text.index(end), f'End marker appears before start for {start!r}'
+          print('README marker integrity OK')
+          "
