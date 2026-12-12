@@ -163,14 +163,14 @@ this file manually.
 <!-- PROFILE:START -->
 | Metric | Current Value |
 | :--- | :---: |
-| **Public Repositories** | `25` |
-| **Active Owned Repositories** | `14` |
-| **Stars (Active Owned, excl. forks)** | `★ 64` |
+| **Public Repositories** | `22` |
+| **Active Owned Repositories** | `11` |
+| **Stars (Active Owned, excl. forks)** | `★ 40` |
 | **Followers** | `63` |
-| **Following** | `112` |
+| **Following** | `111` |
 | **Latest Active Repository** | [`AryanXCode646`](https://github.com/AryanXCode646/AryanXCode646) |
-| **Top Languages (Active Owned)** | `Python` (9) · `JavaScript` (2) · `TypeScript` (1) |
-| **Telemetry Updated** | `2026-12-12 05:49 UTC` |
+| **Top Languages (Active Owned)** | `Python` (8) · `JavaScript` (1) |
+| **Telemetry Updated** | `2026-12-12 22:01 UTC` |
 <!-- PROFILE:END -->
 
 ### Recent Repository Activity
@@ -185,7 +185,7 @@ this file manually.
 | **[DiseasePrediction](https://github.com/AryanXCode646/DiseasePrediction)** | Disease Prediction from Medical Data (Breast Cancer Wisconsin) | `Python` | ★ 1 | `2026-11-27` |
 | **[HandwrittenCharacterRecognition](https://github.com/AryanXCode646/HandwrittenCharacterRecognition)** | Handwritten Digit Recognition CNN on MNIST (PyTorch) | `Python` | ★ 1 | `2026-11-27` |
 
-> Automatically synchronized from GitHub on `2026-12-12 05:49 UTC`.
+> Automatically synchronized from GitHub on `2026-12-12 22:01 UTC`.
 <!-- ACTIVITY:END -->
 
 ---
